@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="om">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Oromo Unlocker — Digital GSM Store</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #1e1685; color: #111; padding-bottom: 90px; }
+    .header { background: linear-gradient(135deg, #2b1fa8, #19116e); color: #fff; padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo { width: 42px; height: 42px; border-radius: 50%; background: #ff4b3a; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; color: #fff; border: 2px solid #fff; }
+    .brand-info h1 { font-size: 16px; font-weight: 800; letter-spacing: 0.5px; }
+    .brand-info p { font-size: 11px; color: #a5b4fc; margin-top: 2px; }
+    .status-bar { background: rgba(255,255,255,0.1); border-radius: 20px; padding: 6px 12px; font-size: 11px; color: #e0e7ff; margin-top: 10px; display: flex; align-items: center; gap: 6px; }
+    .dot { width: 8px; height: 8px; background: #22c55e; border-radius: 50%; display: inline-block; }
+    .container { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+    .card { background: #ffffff; border-radius: 16px; padding: 14px; box-shadow: 0 4px 15px rgba(0,0,0,0.15); }
+    .step-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .step-title { font-size: 12px; font-weight: 800; color: #2b1fa8; text-transform: uppercase; letter-spacing: 0.5px; }
+    .badge { background: #dcfce7; color: #15803d; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 12px; }
+    .input-box { width: 100%; border: 2px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; font-size: 14px; font-weight: 600; outline: none; transition: 0.2s; }
+    .input-box:focus { border-color: #2b1fa8; }
+    .search-box { margin-bottom: 10px; background: #f8fafc; font-size: 13px; padding: 8px 12px; }
+    .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .cat-btn { border: 2px solid #e2e8f0; background: #f8fafc; border-radius: 12px; padding: 10px 6px; text-align: center; cursor: pointer; transition: 0.2s; }
+    .cat-btn.active { border-color: #16a34a; background: #f0fdf4; }
+    .cat-icon { font-size: 18px; margin-bottom: 4px; }
+    .cat-name { font-size: 11px; font-weight: 800; color: #1e293b; }
+    .cat-sub { font-size: 9px; color: #64748b; margin-top: 2px; }
+    .pkg-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; max-height: 340px; overflow-y: auto; padding-right: 2px; }
+    .pkg-card { border: 2px solid #e2e8f0; border-radius: 12px; padding: 10px; cursor: pointer; position: relative; transition: 0.2s; background: #fff; display: flex; flex-direction: column; justify-content: space-between; }
+    .pkg-card.selected { border-color: #16a34a; background: #f0fdf4; }
+    .pkg-tag { display: inline-block; background: #16a34a; color: #fff; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 6px; margin-bottom: 5px; width: fit-content; }
+    .pkg-title { font-size: 11.5px; font-weight: 800; color: #0f172a; line-height: 1.3; padding-right: 16px; }
+    .pkg-time { font-size: 10px; color: #64748b; margin-top: 4px; }
+    .pkg-price { font-size: 14px; font-weight: 900; color: #1e1685; margin-top: 6px; }
+    .radio-dot { position: absolute; top: 10px; right: 10px; width: 15px; height: 15px; border-radius: 50%; border: 2px solid #cbd5e1; }
+    .pkg-card.selected .radio-dot { border: 5px solid #16a34a; }
+    .pay-info { background: #f1f5f9; border-radius: 10px; padding: 10px; font-size: 12px; margin-bottom: 10px; border-left: 4px solid #2b1fa8; }
+    .pay-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .copy-btn { background: #2b1fa8; color: #fff; border: none; border-radius: 6px; padding: 3px 8px; font-size: 10px; font-weight: 700; cursor: pointer; }
+    .file-label { display: block; border: 2px dashed #94a3b8; border-radius: 10px; padding: 12px; text-align: center; font-size: 12px; font-weight: 700; color: #475569; cursor: pointer; background: #f8fafc; }
+    input[type="file"] { display: none; }
+    .buy-btn { width: 100%; background: linear-gradient(90deg, #ff5138, #e63922); color: #fff; border: none; border-radius: 14px; padding: 16px; font-size: 15px; font-weight: 800; cursor: pointer; box-shadow: 0 6px 20px rgba(230, 57, 34, 0.4); text-transform: uppercase; letter-spacing: 0.5px; }
+    .buy-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #150f5c; display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid rgba(255,255,255,0.1); z-index: 99; }
+    .nav-item { color: #a5b4fc; text-align: center; font-size: 11px; font-weight: 600; cursor: pointer; }
+    .nav-item.active { color: #ffffff; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="brand">
+      <div class="logo">OU</div>
+      <div class="brand-info">
+        <h1>OROMO UNLOCKER ✅</h1>
+        <p>@OromoUnlockerBot • GSM Digital Store</p>
+      </div>
+    </div>
+    <div class="status-bar">
+      <span class="dot"></span> Fast Manual Approval • CBE & Telebirr
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <div class="step-header">
+        <span class="step-title">1. IMEI / SERIAL / ACCOUNT EMAIL</span>
+        <span class="badge">● Live Rates</span>
+      </div>
+      <input type="text" id="targetInput" class="input-box" placeholder="Enter IMEI, Serial Number, or Email..." />
+    </div>
+
+    <div class="card">
+      <div class="step-header">
+        <span class="step-title">2. SELECT SERVICE CATEGORY</span>
+      </div>
+      <div class="cat-grid">
+        <div class="cat-btn active" onclick="selectCategory('rent', this)">
+          <div class="cat-icon">⚡</div>
+          <div class="cat-name">Rent Tool</div>
+          <div class="cat-sub">Hours / Days</div>
+        </div>
+        <div class="cat-btn" onclick="selectCategory('activation', this)">
+          <div class="cat-icon">🔑</div>
+          <div class="cat-name">Activation</div>
+          <div class="cat-sub">3M / 6M / 1Y</div>
+        </div>
+        <div class="cat-btn" onclick="selectCategory('imei', this)">
+          <div class="cat-icon">🌐</div>
+          <div class="cat-name">IMEI Server</div>
+          <div class="cat-sub">MiCloud / iPhone</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="step-header">
+        <span class="step-title">3. CHOOSE SERVICE / PACKAGE</span>
+        <span style="font-size:11px; color:#2b1fa8; font-weight:700;" id="pkgCount">0 Services</span>
+      </div>
+      <input type="text" id="searchInput" class="input-box search-box" placeholder="🔍 Maqaa Tool ykn IMEI barbaadi (fkn: UnlockTool, Xiaomi, iPhone)..." onkeyup="renderPackages()" />
+      <div class="pkg-grid" id="pkgGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="step-header">
+        <span class="step-title">4. CBE & TELEBIRR PAYMENT</span>
+      </div>
+      <div class="pay-info">
+        <div class="pay-row">
+          <span><b>CBE:</b> <span id="cbeNum">1000222838178</span> (Marikos Gerba)</span>
+          <button class="copy-btn" onclick="copyText('cbeNum')">Copy</button>
+        </div>
+        <div class="pay-row" style="margin-bottom:0;">
+          <span><b>Telebirr:</b> <span id="teleNum">0902163671</span> (Marikos)</span>
+          <button class="copy-btn" onclick="copyText('teleNum')">Copy</button>
+        </div>
+      </div>
+      <label class="file-label" for="receiptFile" id="fileLabel">
+        📎 Screenshot Kaffaltii (Receipt) Ol-kaayi
+      </label>
+      <input type="file" id="receiptFile" accept="image/*" onchange="fileSelected(this)" />
+    </div>
+
+    <button class="buy-btn" id="buyBtn" onclick="submitOrder()">BUY NOW — 0 ETB →</button>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item active">⚡ Buy Service</div>
+    <div class="nav-item" onclick="alert('Ajaja ergite Admin mirkaneessee Telegram irratti siif erga!')">📋 Status</div>
+    <div class="nav-item" onclick="alert('Deeggarsaaf Admin quunnami: 0902163671')">📞 Contact</div>
+  </div>
+
+  <script>
+    const BOT_TOKEN = "9111614093:AAEs60HTJecw1PCuhmrPKkphxbockzKEe-8";
+    const ADMIN_CHAT_ID = "1991543322";
+
+    const RENT_PROFIT = 60;
+    const ACTIVATION_PROFIT = 500;
+    const IMEI_PROFIT = 500;
+
+    const rawServices = {
+      rent: [
+        { name: "UnlockTool Rent [6 Hour]", time: "1 Min", base: 45.54, tag: "HOT" },
+        { name: "Unlock Tool Rent [7 Days]", time: "1 Min", base: 748.44, tag: "7 DAYS" },
+        { name: "TSM TOOL RENT [5 Hour]", time: "1 Min", base: 65.34, tag: "S1" },
+        { name: "AMT - Android Multi Tool Rent [2 Hours]", time: "1 Min", base: 66.03, tag: "2H" },
+        { name: "DFT Pro Tool Rent [48 Hours]", time: "Instant", base: 273.24, tag: "48H" },
+        { name: "TFM Tool Pro Beta Rent [6 Hours]", time: "1 Min", base: 109.3, tag: "6H" },
+        { name: "Griffin-Unlocker Tool Rent [6 Hours]", time: "1 Min", base: 182.16, tag: "6H" },
+        { name: "Griffin Unlocker (Premium Pack) [5 Hours]", time: "1 Min", base: 296.01, tag: "PRO" },
+        { name: "Hydra Tool Rent (No Dongle) [12 Hours]", time: "1 Min", base: 204.93, tag: "12H" },
+        { name: "Hydra Tool Rent (No Dongle) [24 Hours]", time: "Instant", base: 170.78, tag: "24H" },
+        { name: "MDM FIX TOOL MAIN (OLD) Rent [6 Hours]", time: "1 Min", base: 196.02, tag: "MDM" },
+        { name: "MDM FIX TOOL BETA Rent [2 Hours]", time: "1 Min", base: 308.88, tag: "BETA" },
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Page title</title>
+</head>
+<body>
+    
+</body>
+</html>
